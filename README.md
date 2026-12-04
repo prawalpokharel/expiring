@@ -1,7 +1,8 @@
 # expiring
 
 [![tests](https://github.com/prawalpokharel/expiring/actions/workflows/ci.yml/badge.svg)](https://github.com/prawalpokharel/expiring/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/expiring.svg)](https://pypi.org/project/expiring/)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/prawalpokharel/expiring/blob/main/LICENSE)
 
 `expiring` lists expiry dates for TLS endpoints, certificate files, domain registrations, AWS ACM certificates, IAM access keys and Kubernetes TLS secrets in one table, soonest first. It exits 1 when anything has fewer days left than a threshold you set, so a scheduled CI job can fail before the certificate does.
 
@@ -20,34 +21,34 @@ $ echo $?
 1
 ```
 
-**Status:** alpha (0.1.0). Flags, JSON keys and exit codes may still change before 1.0; changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+**Status:** alpha (0.1.0). Flags, JSON keys and exit codes may still change before 1.0; changes are recorded in [CHANGELOG.md](https://github.com/prawalpokharel/expiring/blob/main/CHANGELOG.md).
 
 ## Install
 
 You need Python 3.11 or newer (`python3 --version`). TLS, certificate-file and domain checks have no other dependencies.
 
-`expiring` is not on PyPI yet, so `pip` installs it straight from this repository:
-
 ```bash
-python3 -m pip install git+https://github.com/prawalpokharel/expiring.git
+python3 -m pip install expiring
 ```
 
 To keep it out of your project's environment, install it as a standalone command with pipx or uv instead:
 
 ```bash
-pipx install git+https://github.com/prawalpokharel/expiring.git
+pipx install expiring
 ```
 
 ```bash
-uv tool install git+https://github.com/prawalpokharel/expiring.git
+uv tool install expiring
 ```
 
 Two checkers need something extra:
 
 | Checker                       | Needs                                                        |
 | ----------------------------- | ------------------------------------------------------------ |
-| AWS (`--acm`, `--iam-keys`)   | boto3: `python3 -m pip install boto3` in the same environment |
+| AWS (`--acm`, `--iam-keys`)   | boto3: `python3 -m pip install 'expiring[aws]'`              |
 | Kubernetes (`--k8s`)          | `kubectl` on your `PATH`, already pointed at the cluster     |
+
+For the unreleased version on `main`, install from the repository: `python3 -m pip install git+https://github.com/prawalpokharel/expiring.git`.
 
 Check the install:
 
@@ -208,13 +209,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install git+https://github.com/prawalpokharel/expiring.git
+      - run: pip install expiring
       - run: expiring --strict
 ```
 
 Exit 1 means something is expiring; exit 3 means a check could not run. A hosted runner can only reach public hosts, so check internal ones from a runner inside your network.
 
-For AWS and Kubernetes checks, also install boto3 and give the job credentials with only the permissions listed in [SECURITY.md](SECURITY.md). The Kubernetes check needs permission to list secrets, which exposes private keys to the job; read that file before enabling it.
+For AWS and Kubernetes checks, also install boto3 and give the job credentials with only the permissions listed in [SECURITY.md](https://github.com/prawalpokharel/expiring/blob/main/SECURITY.md). The Kubernetes check needs permission to list secrets, which exposes private keys to the job; read that file before enabling it.
 
 ## JSON output
 
@@ -247,7 +248,7 @@ For AWS and Kubernetes checks, also install boto3 and give the job credentials w
 
 ## What it reads and sends
 
-`expiring` only reads. It connects to the hosts you list, sends the domain names you list to an RDAP server (a third party, `rdap.org` by default), calls four read-only AWS APIs, and runs one `kubectl get secrets` command. Its output contains host names, file paths, IAM user names and access key IDs, which end up in CI logs. [SECURITY.md](SECURITY.md) has the exact IAM policy, the Kubernetes permissions and how to report a vulnerability.
+`expiring` only reads. It connects to the hosts you list, sends the domain names you list to an RDAP server (a third party, `rdap.org` by default), calls four read-only AWS APIs, and runs one `kubectl get secrets` command. Its output contains host names, file paths, IAM user names and access key IDs, which end up in CI logs. [SECURITY.md](https://github.com/prawalpokharel/expiring/blob/main/SECURITY.md) has the exact IAM policy, the Kubernetes permissions and how to report a vulnerability.
 
 ## When to use something else
 
@@ -281,10 +282,10 @@ for item in check_tls("example.com") + check_cert_files(["certs/*.pem"]):
 
 ## Contributing
 
-Contributions are welcome, including first ones. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the rules a change has to meet, how to add a checker, and a list of gaps that are good places to start, such as STARTTLS support and per-checker thresholds.
+Contributions are welcome, including first ones. [CONTRIBUTING.md](https://github.com/prawalpokharel/expiring/blob/main/CONTRIBUTING.md) covers the setup, the rules a change has to meet, how to add a checker, and a list of gaps that are good places to start, such as STARTTLS support and per-checker thresholds.
 
-Found a bug or have a use case this does not cover? [Open an issue](https://github.com/prawalpokharel/expiring/issues). For security problems, follow [SECURITY.md](SECURITY.md) instead.
+Found a bug or have a use case this does not cover? [Open an issue](https://github.com/prawalpokharel/expiring/issues). For security problems, follow [SECURITY.md](https://github.com/prawalpokharel/expiring/blob/main/SECURITY.md) instead.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/prawalpokharel/expiring/blob/main/LICENSE).
