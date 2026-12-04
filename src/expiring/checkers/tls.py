@@ -96,6 +96,17 @@ def _context() -> ssl.SSLContext:
     return context
 
 
+#: What OpenSSL reports when the reply to the handshake is not TLS at all,
+#: such as an HTTP error page or an SMTP banner. Which one appears depends on
+#: the OpenSSL version and on the first bytes of the reply.
+_NOT_TLS_REASONS = (
+    "WRONG_VERSION_NUMBER",
+    "UNKNOWN_PROTOCOL",
+    "RECORD_LAYER_FAILURE",
+    "PACKET_LENGTH_TOO_LONG",
+)
+
+
 def _explain(exc: Exception, host: str, timeout: float) -> str:
     if isinstance(exc, socket.gaierror):
         return f"DNS lookup failed for {host}"
@@ -105,13 +116,17 @@ def _explain(exc: Exception, host: str, timeout: float) -> str:
         return "connection refused"
     if isinstance(exc, ssl.SSLError):
         text = str(exc)
-        if "WRONG_VERSION_NUMBER" in text or "UNKNOWN_PROTOCOL" in text:
+        # OpenSSL builds name the same failure differently, and Python
+        # prints a reason it has no constant for in lower case with spaces
+        # ("[SSL] record layer failure"), so compare in one spelling.
+        code = f"{getattr(exc, 'reason', None) or ''} {text}".upper().replace(" ", "_")
+        if any(reason in code for reason in _NOT_TLS_REASONS):
             return "not a TLS service on this port (STARTTLS is not supported)"
-        if "PROTOCOL_VERSION" in text or "UNSUPPORTED_PROTOCOL" in text or "NO_PROTOCOLS" in text:
+        if "PROTOCOL_VERSION" in code or "UNSUPPORTED_PROTOCOL" in code or "NO_PROTOCOLS" in code:
             return "no TLS version in common with the server"
-        if "HANDSHAKE_FAILURE" in text:
+        if "HANDSHAKE_FAILURE" in code:
             return "TLS handshake refused (the server may require a client certificate)"
-        if isinstance(exc, ssl.SSLEOFError) or "UNEXPECTED_EOF" in text:
+        if isinstance(exc, ssl.SSLEOFError) or "UNEXPECTED_EOF" in code:
             return "server closed the connection during the TLS handshake"
         return f"TLS error: {getattr(exc, 'reason', None) or text}"
     if isinstance(exc, OSError):

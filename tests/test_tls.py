@@ -177,6 +177,46 @@ def test_plain_text_server_is_reported_as_not_tls():
     assert item.error == "connection failed: not a TLS service on this port (STARTTLS is not supported)"
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        # The same plain-text reply, as different OpenSSL and Python builds word it.
+        "[SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1000)",
+        "[SSL] record layer failure (_ssl.c:1011)",
+        "[SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1032)",
+        "[SSL: PACKET_LENGTH_TOO_LONG] packet length too long (_ssl.c:1000)",
+        "[SSL: UNKNOWN_PROTOCOL] unknown protocol (_ssl.c:852)",
+    ],
+)
+def test_every_wording_of_a_non_tls_reply_is_explained_the_same_way(message):
+    error = ssl.SSLError(1, message)
+    assert (
+        tls_module._explain(error, "host", 5)
+        == "not a TLS service on this port (STARTTLS is not supported)"
+    )
+
+
+def test_ssl_error_with_only_a_reason_attribute_is_recognised():
+    error = ssl.SSLError(1, "handshake failed")
+    error.reason = "RECORD_LAYER_FAILURE"
+    assert tls_module._explain(error, "host", 5).startswith("not a TLS service")
+
+
+@pytest.mark.parametrize(
+    "message, expected",
+    [
+        ("[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1000)", "no TLS version in common with the server"),
+        ("[SSL] unsupported protocol (_ssl.c:1000)", "no TLS version in common with the server"),
+        ("[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1000)", "TLS handshake refused (the server may require a client certificate)"),
+        ("[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)", "server closed the connection during the TLS handshake"),
+        ("[SSL] unexpected eof while reading (_ssl.c:1000)", "server closed the connection during the TLS handshake"),
+        ("[SSL: SOMETHING_NEW] something new (_ssl.c:1)", "TLS error: [SSL: SOMETHING_NEW] something new (_ssl.c:1)"),
+    ],
+)
+def test_other_tls_failures_are_explained(message, expected):
+    assert tls_module._explain(ssl.SSLError(1, message), "host", 5) == expected
+
+
 def test_server_that_hangs_up_is_reported():
     with tcp_server(lambda connection: None) as port:
         (item,) = check_tls(f"127.0.0.1:{port}", timeout=2)
