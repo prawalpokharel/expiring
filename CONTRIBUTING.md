@@ -88,4 +88,10 @@ These are known gaps. Each is small enough for a first pull request; open an iss
 - Run `.venv/bin/pytest` before pushing; the suite must pass.
 - Describe what changed and how you checked it. If part of it could not be tested (a live AWS or cluster behaviour, for example), say so.
 
+## Releasing (maintainers)
+
+1. Set the new version in `src/expiring/__init__.py` and move the `[Unreleased]` notes in `CHANGELOG.md` under it, with the date.
+2. Merge that to `main` and wait for the tests to pass.
+3. Publish a GitHub release whose tag is `v` plus the version, for example `v0.2.0`. The `publish` workflow builds the package, checks that the tag matches the version, and uploads it to PyPI through Trusted Publishing; no token is stored in the repository.
+
 By contributing you agree that your work is released under the project's MIT licence.

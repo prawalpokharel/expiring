@@ -1,0 +1,57 @@
+name: publish
+
+# Publishing a GitHub release whose tag is "v" plus the package version
+# (for example v0.1.0) builds the package and uploads it to PyPI.
+# Running the workflow by hand only builds and checks it.
+#
+# No password or token is stored: PyPI trusts this workflow through
+# Trusted Publishing, configured once in the PyPI project settings
+# (workflow "publish.yml", environment "pypi").
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Check that the tag matches the package version
+        if: github.event_name == 'release'
+        run: test -f "dist/expiring-${GITHUB_REF_NAME#v}.tar.gz"
+      - name: Install the wheel and run it
+        run: |
+          python -m pip install dist/*.whl
+          expiring --version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/expiring/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
