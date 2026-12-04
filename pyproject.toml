@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "expiring"
+dynamic = ["version"]
+description = "List expiry dates for TLS endpoints, certificate files, domains, ACM certificates, IAM access keys and Kubernetes TLS secrets, and fail CI when one is close."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "The expiring contributors" }]
+keywords = ["tls", "certificates", "expiry", "monitoring", "ci", "aws", "kubernetes", "rdap"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+aws = ["boto3>=1.28"]
+dev = ["pytest>=7", "cryptography>=42", "boto3>=1.28"]
+
+[project.urls]
+Homepage = "https://github.com/prawalpokharel/expiring"
+Repository = "https://github.com/prawalpokharel/expiring"
+Issues = "https://github.com/prawalpokharel/expiring/issues"
+Changelog = "https://github.com/prawalpokharel/expiring/blob/main/CHANGELOG.md"
+
+[project.scripts]
+expiring = "expiring.cli:main"
+
+[tool.hatch.version]
+path = "src/expiring/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/expiring"]
+
+# List what goes into the source distribution explicitly, so a local
+# expiring.toml or other stray file in the project root is never published.
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "src",
+    "tests",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
