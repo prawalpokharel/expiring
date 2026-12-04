@@ -26,15 +26,13 @@ $ echo $?
 
 You need Python 3.11 or newer (`python3 --version`). TLS, certificate-file and domain checks have no other dependencies.
 
-`expiring` is not on PyPI yet, so install it from the repository:
+`expiring` is not on PyPI yet, so `pip` installs it straight from this repository:
 
 ```bash
-git clone https://github.com/prawalpokharel/expiring.git
-cd expiring
-python3 -m pip install .
+python3 -m pip install git+https://github.com/prawalpokharel/expiring.git
 ```
 
-To install it as a standalone command without cloning, use pipx or uv:
+To keep it out of your project's environment, install it as a standalone command with pipx or uv instead:
 
 ```bash
 pipx install git+https://github.com/prawalpokharel/expiring.git
@@ -48,7 +46,7 @@ Two checkers need something extra:
 
 | Checker                       | Needs                                                        |
 | ----------------------------- | ------------------------------------------------------------ |
-| AWS (`--acm`, `--iam-keys`)   | boto3: `python3 -m pip install '.[aws]'`, or `pip install boto3` |
+| AWS (`--acm`, `--iam-keys`)   | boto3: `python3 -m pip install boto3` in the same environment |
 | Kubernetes (`--k8s`)          | `kubectl` on your `PATH`, already pointed at the cluster     |
 
 Check the install:
